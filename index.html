@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CardGen Remote – Modbus RTU trên điện thoại Android</title>
+<meta name="description" content="App Android điều khiển card CARD_GEN, đọc ghi và quét thiết bị Modbus RTU qua USB-RS485. Dùng thử 30 ngày.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2f4;--panel:#fff;--ink:#142530;--mute:#526773;--line:#cbd7dd;--act:#b84a00;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c24;--panel:#172a35;--ink:#e8f1f5;--mute:#9db3bf;--line:#2c4553;--act:#ff9a45;--on:#1b1005}}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Be Vietnam Pro",system-ui,sans-serif}
+.w{max-width:1040px;margin:auto;padding:0 20px}
+nav{display:flex;gap:18px;align-items:center;padding-top:18px;flex-wrap:wrap}
+nav b{margin-right:auto;font-size:18px}
+a{color:inherit}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.15;font-weight:800;margin-bottom:18px}
+h2{font-size:28px;line-height:1.3;margin-bottom:20px}
+h3{font-size:18px;margin-bottom:6px}
+p,li,td{color:var(--mute)}
+section{padding-top:72px}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center;padding-top:56px}
+.btn{display:inline-block;padding:13px 22px;border-radius:8px;background:var(--act);color:var(--on);font-weight:600;text-decoration:none;border:2px solid var(--act)}
+.btn.alt{background:none;color:var(--ink);border-color:var(--line)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 10px}
+.device{background:#233b49;border-radius:20px;padding:22px;text-align:center}
+.oled{background:#020608;color:#7fe7ff;font-family:"Share Tech Mono",monospace;border-radius:6px;padding:14px;text-align:left}
+.big{font-size:clamp(46px,9vw,68px);line-height:1.1;text-align:center}
+.knob{display:flex;gap:16px;justify-content:center;align-items:center;margin-top:18px}
+.knob button{width:48px;height:48px;border-radius:50%;border:0;font-size:24px;cursor:pointer}
+#dial{width:92px;height:92px;border-radius:50%;background:#c6d3da;position:relative;transition:transform .15s}
+#dial:after{content:"";position:absolute;left:43px;top:8px;width:6px;height:24px;background:#233b49;border-radius:3px}
+.video{aspect-ratio:16/9;background:var(--panel);border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden;text-align:center}
+.video iframe{width:100%;height:100%;border:0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.three>div{border-top:4px solid var(--act);padding-top:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.price{font-size:40px;font-weight:800;color:var(--ink)}
+ul,ol{padding-left:20px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:460px}
+td{border-bottom:1px solid var(--line);padding:10px 8px}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600}
+footer{padding-top:60px;padding-bottom:30px;color:var(--mute);font-size:14px}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+@media(max-width:760px){.hero,.three,.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="w">
+<nav><b>CardGen Remote</b><a href="#video">Video</a><a href="#tinh-nang">Tính năng</a><a href="#gia">Giá</a><a href="#tai">Tải app</a></nav>
+
+<header class="hero">
+  <div>
+    <h1>Cầm điện thoại, làm chủ đường truyền Modbus RTU</h1>
+    <p>Điều khiển card CARD_GEN từ xa, đọc ghi thanh ghi và dò thiết bị qua bộ chuyển USB-RS485. Gọn trong túi khi đi hiện trường.</p>
+    <div class="row"><a class="btn dl" href="#tai">Tải app Android</a><a class="btn alt" href="#video">Xem video</a></div>
+    <p>Dùng thử 30 ngày. Mua key chỉ 20.000đ cho một thiết bị.</p>
+  </div>
+  <div class="device">
+    <div class="oled" aria-live="polite"><div>Minh hoạ: xuất dòng</div><div class="big" id="val">12.00</div><div style="text-align:right">mA</div></div>
+    <div class="knob"><button id="down" aria-label="Giảm">−</button><div id="dial"></div><button id="up" aria-label="Tăng">+</button></div>
+  </div>
+</header>
+
+<section id="video">
+  <h2>Xem app chạy thực tế</h2>
+  <div class="video" id="yt"><p>Video giới thiệu sắp ra mắt</p></div>
+</section>
+
+<section id="tinh-nang">
+  <h2>Ba công cụ trong một app</h2>
+  <div class="three">
+    <div><h3>Card Remote</h3><p>Hiện đúng màn hình OLED của card, có núm xoay và nút MODE/OK ảo. Menu cài đặt và hiệu chuẩn giống như bấm trên máy. Yêu cầu firmware card_gen V13.</p></div>
+    <div><h3>Poll</h3><p>Dùng cho thiết bị Modbus RTU bất kỳ. Nhiều cửa sổ, đọc FC01–04, ghi FC05, 06, 15, 16, 22, 23. Xem Float, Long, Double và ghi log CSV.</p></div>
+    <div><h3>Quét</h3><p>Chưa biết ID hay baud? App tự dò ID, tốc độ, định dạng khung, rồi tìm các vùng thanh ghi đọc được. Quét thanh ghi chỉ đọc, không ghi.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Cần chuẩn bị</h2>
+  <div class="box">
+    <ol>
+      <li>Điện thoại Android hỗ trợ USB OTG và cáp OTG.</li>
+      <li>Bộ chuyển USB-RS485 <b>tự đảo chiều</b> (CH340, CP210x, FTDI hoặc PL2303).</li>
+      <li>Nối dây A/B tới thiết bị, mở app, nhập ID và baud, bấm Kết nối.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="gia">
+  <h2>Giá bán</h2>
+  <div class="two">
+    <div class="box"><h3>Dùng thử</h3><div class="price">0đ</div><ul><li>30 ngày</li><li>Mỗi lần kết nối tối đa 5 phút, sau đó kết nối lại được</li></ul></div>
+    <div class="box" style="border:3px solid var(--act)"><h3>Bản quyền</h3><div class="price">20.000đ</div><ul><li>Không giới hạn thời gian kết nối</li><li>Key dùng cho đúng một thiết bị</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Cách mua key</h2>
+  <ol>
+    <li>Mở tab <b>Bản quyền</b> trong app.</li>
+    <li>Thanh toán bằng mã VietQR hoặc PayPal ngay trong tab.</li>
+    <li>Chọn ảnh bill và gửi qua Telegram hoặc Zalo (app soạn sẵn mã yêu cầu).</li>
+    <li>Nhận key, dán vào app và bấm <b>Kích hoạt</b>.</li>
+  </ol>
+  <div class="row"><a class="btn alt" href="https://t.me/Satoshiak">Nhắn Telegram</a><a class="btn alt" href="https://zalo.me/84862640708">Nhắn Zalo</a></div>
+</section>
+
+<section>
+  <h2>Câu hỏi thường gặp</h2>
+  <details><summary>Có cần Internet khi sử dụng không?</summary><p>Kết nối Modbus và kiểm tra key chạy ngay trên máy. Bạn cần mạng khi tải app và gửi bill.</p></details>
+  <details><summary>Đổi điện thoại có dùng lại key được không?</summary><p>Không. Key gắn với một thiết bị. Khôi phục cài đặt gốc cũng làm mã thiết bị thay đổi.</p></details>
+  <details><summary>Nhập sai key thì sao?</summary><p>Nhập key không hợp lệ 5 lần, app sẽ khoá vĩnh viễn. Hãy sao chép và dán key thay vì gõ tay.</p></details>
+  <details><summary>Bộ chuyển RS485 nào cũng được chứ?</summary><p>Cần loại tự đảo chiều. Loại phải điều khiển chân DE/RE riêng sẽ không dùng được.</p></details>
+</section>
+
+<section id="tai">
+  <div class="box" style="text-align:center">
+    <h2>Tải CardGen Remote</h2>
+    <p>File APK cho Android. Khi cài, điện thoại có thể yêu cầu cho phép cài ứng dụng từ nguồn này.</p>
+    <div class="row" style="justify-content:center"><a class="btn dl" href="#tai">Tải file APK</a></div>
+  </div>
+</section>
+<footer>CardGen Remote. Hỗ trợ qua Telegram @Satoshiak hoặc Zalo +84862640708.</footer>
+</div>
+
+<script>
+// ===== SỬA 2 DÒNG NÀY =====
+const YOUTUBE_URL = "";   // dán link video, ví dụ "https://youtu.be/xxxxxxxxxxx"
+const APK_URL = "";       // ví dụ "https://github.com/TEN_BAN/TEN_REPO/releases/latest/download/CardGenRemote.apk"
+// ==========================
+
+const id = (YOUTUBE_URL.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
+if (id) document.getElementById("yt").innerHTML =
+  `<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video CardGen Remote" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+
+document.querySelectorAll(".dl").forEach(a => {
+  if (APK_URL) a.href = APK_URL;
+});
+
+let v = 12, deg = 0;
+function turn(d) {
+  v = Math.min(20, Math.max(4, v + d * 0.1));
+  deg += d * 18;
+  document.getElementById("val").textContent = v.toFixed(2);
+  document.getElementById("dial").style.transform = `rotate(${deg}deg)`;
+}
+document.getElementById("up").onclick = () => turn(1);
+document.getElementById("down").onclick = () => turn(-1);
+</script>
+</body>
+</html>
